@@ -113,6 +113,16 @@ streamlit run app.py
 - 向量生成在本地运行，不产生向量 API 用量；聊天回答仍调用木子-Ai API，可能产生用量或费用。
 - 这是本地单用户应用，不提供登录或访问控制；不要将其暴露给不可信网络。
 
+## 运行测试
+
+测试使用标准库 `unittest`，不需要额外安装依赖：
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -t . -v
+```
+
+覆盖分块边界、问答页与问答记录的 SQLite 存储、以及两种回答模式的提示词规则；不覆盖需要联网的模型下载和木子-Ai 调用。
+
 ## 项目文件
 
 ```text
@@ -123,6 +133,7 @@ prompt_template.py      讲义问答提示规则
 chat_store.py           本机 SQLite 问答页和聊天记录存储
 search_provider.py      未来联网搜索的通用接口（当前不执行搜索）
 requirements.txt        Python 依赖
+tests/                  单元测试（标准库 unittest）
 .env.example            本地配置示例，不含真实密钥
 data/                   本地课程元数据
   chat_history.sqlite3  本地问答页和聊天记录
