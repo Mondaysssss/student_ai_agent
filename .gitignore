@@ -1,8 +1,13 @@
+.venv/
 venv/
 __pycache__/
 *.pyc
 .env
+data/
 vector_db/
+model_cache/
 uploads/
 .streamlit/
 *.log
+.superpowers/
+tmp/
