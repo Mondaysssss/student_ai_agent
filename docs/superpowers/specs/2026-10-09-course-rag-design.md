@@ -6,26 +6,29 @@
 
 已确认的约束：
 
-- Gemini 3.8 Flash 用于生成回答。
-- Google Gemini Embeddings API 用于生成文本向量。
+- 木子-Ai 的 Gemini 兼容 API 使用 `gem-3.8-flash` 生成回答，默认地址为 `https://api.lk888.ai`。
+- 本地使用 Sentence Transformers 的 `BAAI/bge-m3` 多语言模型生成文本向量。
+- 本地向量模型同时用于文档片段与用户问题；向量模型文件缓存在 `model_cache/`。
 - 原始 PDF、Chroma 向量库和课程元数据保存在本机。
-- 嵌入请求会将分块后的讲义文本发送给 Google。
+- 文档向量化在本机运行；聊天时检索出的讲义片段和问题会发送给木子-Ai。
 - 删除课程时，同时删除课程 PDF 和向量数据。
 - PDF 仅支持可提取文本的文件；扫描件 OCR 不在本期范围。
 - 分块大小默认 1024 字符、重叠 200 字符；新参数只作用于之后上传的文档。
+- 分块大小限制为 1500 字符，避免单次处理过长文本并控制检索片段长度。
 - API Key 通过本地 `.env` 配置，不写入代码或版本控制。
 
 ## 技术结构
 
 - `app.py`：Streamlit 页面、课程选择、PDF 上传、文档管理、参数设置和聊天界面。
-- `rag_engine.py`：课程与文件管理、PDF 逐页提取、分块、Google embedding 调用、Chroma 持久化、检索及回答生成。
+- `rag_engine.py`：课程与文件管理、PDF 逐页提取、分块、本地 embedding、Chroma 持久化、检索及木子-Ai 回答生成。
 - `prompt_template.py`：回答约束模板，要求模型仅使用检索上下文，按用户语言回答并附来源。
-- `.env.example`：列出 Gemini API Key 与模型配置变量名，不含密钥。
+- `.env.example`：列出木子-Ai API Key、服务地址、聊天模型和本地向量模型配置，不含密钥。
 - `requirements.txt`：运行所需 Python 依赖。
 - `README.md`：安装、配置、启动、数据位置和已知限制。
 - `vector_db/`：本地 Chroma 持久化目录。
 - `uploads/`：按课程隔离的本地 PDF 文件目录。
 - `data/`：课程元数据及应用级配置。
+- `model_cache/`：本地向量模型下载缓存。
 
 课程使用稳定 ID，而不是课程名作为磁盘路径或 Chroma collection 名，避免课程名中的特殊字符造成路径问题。每门课程有独立 collection，所有检索都显式限制在当前课程 collection。
 
@@ -35,7 +38,7 @@
 
 每个课程的文档用内部文档 ID 标识，原始文件名仅作为展示名称，因此允许同一课程中存在同名文件。新增文件不覆盖已有文件。删除单个文档时，仅移除该文档的向量和本地 PDF。
 
-提问时只在当前课程 collection 中检索 top-k 片段，再将片段、文件名和页码放入 Gemini 提示词。上下文为空时返回固定拒答语：`当前知识库内没有找到相关内容，请查阅PDF讲义。No relevant content found in current knowledge base, please check your PDF lecture note.` 若有检索结果，回答附上涉及的来源文档和页码。首版不加入查询重写、OCR、登录、多用户或云部署。
+提问时先用同一个本地向量模型生成 query 向量，只在当前课程 collection 中检索 top-k 片段，再将片段、文件名和页码放入木子-Ai 聊天提示词。上下文为空时返回固定拒答语：`当前知识库内没有找到相关内容，请查阅PDF讲义。No relevant content found in current knowledge base, please check your PDF lecture note.` 若有检索结果，回答附上涉及的来源文档和页码。首版不加入查询重写、OCR、登录、多用户或云部署。
 
 ## 参数行为
 
@@ -51,8 +54,8 @@
 
 ## 已知边界
 
-- 虽然文件和向量库本地保存，调用 Google embedding 与生成接口时，相应输入文本会离开本机并发送给 Google。
-- Gemini API 需要可用的网络连接、有效的 API Key 和相应模型访问权限。
+- PDF、向量库与本地 embedding 模型保存在本机；向量模型首次使用需要从 Hugging Face 下载。
+- 聊天时相关讲义片段、用户问题和回答请求会发送到木子-Ai；需要网络、有效 API Key 和模型访问权限。
 - 本地单用户应用不提供认证；不应直接暴露到不可信网络。
 - 向量相似度本身不能保证相关性。首版仅在无检索结果时固定拒答；弱相关检索结果仍可能导致不准确回答，后续可通过评测数据和阈值校准改善。
 - 文档删除与向量库删除不是跨存储事务；实现需要记录失败并允许重试。
@@ -62,6 +65,6 @@
 - 可以创建、列出、切换和删除课程知识库。
 - 课程之间的文档和检索结果相互隔离。
 - 可以上传、列出和删除当前课程的文本型 PDF，并保留来源页码。
-- 可以基于检索片段调用 Gemini 3.8 Flash 回答，展示引用；无检索片段时返回固定拒答语。
+- 可以基于本地检索片段调用木子-Ai `gem-3.8-flash` 回答，展示引用；无检索片段时返回固定拒答语。
 - 参数可调整，且新参数仅作用于之后上传的 PDF。
-- README 包含 Windows 环境创建、安装依赖、配置 Gemini API Key 和启动步骤。
+- README 包含 Windows 环境创建、安装依赖、配置木子-Ai API Key 和启动步骤。
