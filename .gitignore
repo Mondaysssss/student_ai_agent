@@ -11,3 +11,4 @@ uploads/
 *.log
 .superpowers/
 tmp/
+node_modules/

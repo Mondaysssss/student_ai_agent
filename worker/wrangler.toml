@@ -1,0 +1,11 @@
+name = "student-ai-gateway"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# 只代理这一个模型；要换模型时改这里，并同步改朋友的 .env。
+[vars]
+ALLOWED_MODEL = "gem-3.8-flash"
+
+# 密钥不写在这个文件里。部署后用这两个命令写入 Cloudflare：
+#   npx wrangler secret put LK888_KEY      真正的木子-Ai 密钥
+#   npx wrangler secret put TRIAL_TOKENS   你签发的试用 token，逗号分隔

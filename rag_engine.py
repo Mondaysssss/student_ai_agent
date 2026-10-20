@@ -75,7 +75,9 @@ class CourseRAGEngine:
     @property
     def genai_client(self) -> genai.Client:
         if not self.api_key:
-            raise ValueError("请先在项目根目录的 .env 文件中配置木子-Ai API Key。")
+            raise ValueError(
+                "请先在项目根目录的 .env 中配置 GEMINI_API_KEY：自用填服务商密钥，试用填网关 token。"
+            )
         if self._genai is None:
             self._genai = genai.Client(
                 api_key=self.api_key,

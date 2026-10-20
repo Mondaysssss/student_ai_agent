@@ -92,6 +92,16 @@ streamlit run app.py
 
 这些目录和 `.env` 均由 `.gitignore` 排除，不要把密钥贴到聊天中或提交到 GitHub。PDF、向量和向量模型文件保存在本机；上传 PDF 时由本地模型生成向量。提问时，检索出的讲义片段和问题会发送到 `api.lk888.ai` 生成回答。若在其他电脑运行该程序，使用者需要在那台电脑单独配置 API Key 并下载本地模型。
 
+## 给朋友试用（不暴露密钥）
+
+把真正的 API Key 留在自己的服务器上，朋友只拿到一个可随时撤销的试用 token：
+
+1. 按 [worker/README.md](worker/README.md) 部署 Cloudflare Worker，写入 `LK888_KEY` 和 `TRIAL_TOKENS` 两个 secret。
+2. 把仓库地址、Worker 地址和试用 token 发给朋友（一人一个 token）。
+3. 朋友按 [TRIAL.md](TRIAL.md) 安装，用 `.env.trial.example` 生成 `.env`。
+
+应用代码不需要任何改动：`GEMINI_BASE_URL` 指向 Worker，`GEMINI_API_KEY` 填试用 token，真 key 只在 Cloudflare 上，撤销某个人只需从 `TRIAL_TOKENS` 里删掉他那一条。
+
 ## 使用流程
 
 1. 在侧边栏创建课程知识库并选择当前课程。
@@ -134,6 +144,9 @@ chat_store.py           本机 SQLite 问答页和聊天记录存储
 search_provider.py      未来联网搜索的通用接口（当前不执行搜索）
 requirements.txt        Python 依赖
 tests/                  单元测试（标准库 unittest）
+worker/                 试用网关（Cloudflare Worker，隐藏真实密钥）
+TRIAL.md                给试用者的安装与反馈说明
+.env.trial.example      试用配置模板，不含真实 token
 .env.example            本地配置示例，不含真实密钥
 data/                   本地课程元数据
   chat_history.sqlite3  本地问答页和聊天记录
