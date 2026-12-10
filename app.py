@@ -232,7 +232,7 @@ def _render_chat_pages(store: ChatStore, kb_id: str) -> str | None:
 
 
 def _render_sidebar(engine: CourseRAGEngine, store: ChatStore, has_api_key: bool) -> str | None:
-    st.sidebar.selectbox("Language / 语言", ["中文", "English"], key="language")
+    st.sidebar.selectbox("Language", ["中文", "English"], key="language")
     st.sidebar.header(tr("课程知识库"))
     try:
         knowledge_bases = engine.list_all_kb()
@@ -358,7 +358,7 @@ def _render_documents(engine: CourseRAGEngine, kb_id: str) -> None:
                 f"{document['chunk_count']} 个片段{status}"
             )
         with right:
-            if st.button("删除", key=f"delete_doc_{document['id']}"):
+            if st.button(tr("删除"), key=f"delete_doc_{document['id']}"):
                 _request_delete(
                     "document", course_id=kb_id, doc_id=document["id"], name=document["file_name"]
                 )
@@ -400,7 +400,7 @@ def _render_chat(engine: CourseRAGEngine, store: ChatStore, kb_id: str, page_id:
         with title_col:
             st.markdown(f"### {turn['question']}")
         with delete_col:
-            if st.button("✕", key=f"delete_turn_{turn['id']}", help="删除这组问答"):
+            if st.button("✕", key=f"delete_turn_{turn['id']}", help=tr("删除这组问答")):
                 _request_delete("turn", turn_id=turn["id"])
         with st.chat_message("assistant"):
             if turn["status"] == "pending":
@@ -411,10 +411,10 @@ def _render_chat(engine: CourseRAGEngine, store: ChatStore, kb_id: str, page_id:
                 st.error(turn["answer"] or tr("回答服务发生错误。"))
             else:
                 st.markdown(turn["answer"])
-                mode_label = "讲义 + 模型已有知识" if turn["use_model_knowledge"] else "仅依据课程讲义"
-                st.caption(f"回答模式：{mode_label}")
+                mode_label = tr("讲义 + 模型已有知识") if turn["use_model_knowledge"] else tr("仅依据课程讲义")
+                st.caption(tr("回答模式：{mode}").format(mode=mode_label))
                 for source in turn.get("sources", []):
-                    st.caption(f"课程文档：{source['file_name']} · 第 {source['page_number']} 页")
+                    st.caption(tr("课程文档：{file} · 第 {page} 页").format(file=source["file_name"], page=source["page_number"]))
 
     if not has_api_key:
         st.info(tr("配置木子-Ai API Key 后即可提问；PDF 本地向量化不需要 API Key。"))
@@ -438,7 +438,7 @@ def _render_chat(engine: CourseRAGEngine, store: ChatStore, kb_id: str, page_id:
 
     previous_turns = [turn for turn in turns if turn["status"] == "answered"]
     try:
-        with st.spinner("正在检索讲义并生成回答…"):
+        with st.spinner(tr("正在检索讲义并生成回答…")):
             result = engine.answer_question(
                 kb_id,
                 question,
@@ -469,7 +469,7 @@ def main() -> None:
         store = get_chat_store()
     except Exception:
         logger.exception("Could not initialize local application storage")
-        st.error("无法初始化本地数据目录，请检查项目文件夹权限和磁盘空间。")
+        st.error(tr("无法初始化本地数据目录，请检查项目文件夹权限和磁盘空间。"))
         return
 
     kb_id = _render_sidebar(engine, store, bool(api_key))
