@@ -1,5 +1,7 @@
 # Course Lecture Knowledge Base
 
+[简体中文](README.md) | [English](README.en.md)
+
 A local, single-user Streamlit RAG app. Organize lecture PDFs by course, ask questions against the selected course, and review cited files and page numbers.
 
 ## Features
